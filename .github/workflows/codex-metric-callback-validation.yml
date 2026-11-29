@@ -28,7 +28,7 @@ jobs:
       - name: Install unchanged locked development environment
         run: uv sync --python 3.12 --frozen
       - name: Run related suites with the original project configuration
-        run: uv run --no-sync pytest -n 2 --dist=loadgroup tests/test_metrics.py tests/test_metrics_lifecycle.py tests/test_configure.py
+        run: uv run --no-sync pytest --inline-snapshot=disable -n 2 --dist=loadgroup tests/test_metrics.py tests/test_metrics_lifecycle.py tests/test_configure.py
       - name: Check changed files
         run: |
           uv run --no-sync ruff check logfire-sdk/logfire/_internal/metrics.py tests/test_metrics_lifecycle.py
