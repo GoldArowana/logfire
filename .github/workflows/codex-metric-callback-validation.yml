@@ -15,8 +15,11 @@ jobs:
           persist-credentials: false
       - name: Confirm source
         run: |
+          test "$(git remote get-url origin)" = https://github.com/GoldArowana/logfire
           test "$(git rev-parse HEAD)" = 369e6e71d59def3313426d85dabf43d7edd85857
+          test "$(git rev-parse HEAD^{tree})" = 40d85dfc97fb310547fdd64f8ac08afde7bd8c24
           test -z "$(git status --porcelain)"
+          echo "validated_source pydantic/logfire 369e6e71d59def3313426d85dabf43d7edd85857 40d85dfc97fb310547fdd64f8ac08afde7bd8c24 (owner fork GoldArowana/logfire)"
           git rev-parse HEAD HEAD^{tree}
       - name: Prevent accidental production requests
         run: |
@@ -34,3 +37,10 @@ jobs:
           uv run --no-sync ruff check logfire-sdk/logfire/_internal/metrics.py tests/test_metrics_lifecycle.py
           uv run --no-sync ruff format --check logfire-sdk/logfire/_internal/metrics.py tests/test_metrics_lifecycle.py
           uv run --no-sync pyright logfire-sdk/logfire/_internal/metrics.py tests/test_metrics_lifecycle.py
+      - name: Confirm source after bootstrap and validation
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = 369e6e71d59def3313426d85dabf43d7edd85857
+          test "$(git rev-parse HEAD^{tree})" = 40d85dfc97fb310547fdd64f8ac08afde7bd8c24
+          git diff HEAD --exit-code
+          test -z "$(git status --porcelain)"
